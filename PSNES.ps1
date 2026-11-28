@@ -693,7 +693,7 @@ class Ppu {
         $this.Oam = [byte[]]::new(256)
         $this.Rom = $rom
         $this.CachedMapper = $rom.EnsureMapper()
-        $this.Status = 0xA0
+        $this.Status = 0x00
     }
 
     [byte] ReadRegister([ushort] $address) {
@@ -3264,7 +3264,7 @@ class Nes {
         [Array]::Clear($this.Ppu.Oam, 0, $this.Ppu.Oam.Length)
         [Array]::Clear($this.Ppu.Pixels, 0, $this.Ppu.Pixels.Length)
         $this.Ppu.Scanline = 0; $this.Ppu.Cycle = 0; $this.Ppu.TotalDots = 0
-        $this.Ppu.Ctrl = 0; $this.Ppu.Mask = 0; $this.Ppu.Status = 0xA0
+        $this.Ppu.Ctrl = 0; $this.Ppu.Mask = 0; $this.Ppu.Status = 0x00
         $this.Ppu.WriteToggle = $false; $this.Ppu.VramAddr = 0; $this.Ppu.TempAddr = 0; $this.Ppu.FineX = 0
         $this.Rom.MapperImpl = $null
         $this.PowerOn()
