@@ -18,6 +18,11 @@ enum Mirroring {
     SingleScreenUpper = 4
 }
 
+enum RamInitPolicy {
+    Zero = 0
+    FceuxAlternating = 1
+}
+
 class Mapper {
     [Rom] $Rom
 
@@ -3173,6 +3178,7 @@ class MachineSnapshot {
     [bool] $BgPrefetched
     [int] $MapperId
     [ulong] $RomHash
+    [int] $RamInitPolicy
     [int[]] $MapperInts
     [long] $MapperLong
     [bool] $MapperBool
@@ -3209,6 +3215,7 @@ class Nes {
     [Ppu] $Ppu
     [Memory] $Memory
     [Rom] $Rom
+    [RamInitPolicy] $RamPolicy = [RamInitPolicy]::Zero
 
     Nes() {
         $this.Rom = [Rom]::new()
@@ -3223,6 +3230,13 @@ class Nes {
     [void] PowerOn() {
         if ($this.Rom.IsValid) {
             $this.Ppu.CachedMapper = $this.Rom.EnsureMapper()
+            if ($this.RamPolicy -eq [RamInitPolicy]::FceuxAlternating) {
+                for ([int] $i = 0; $i -lt $this.Memory.Ram.Length; $i++) {
+                    $this.Memory.Ram[$i] = (($i -band 4) -ne 0) ? [byte]0xFF : [byte]0x00
+                }
+            } else {
+                [Array]::Clear($this.Memory.Ram, 0, $this.Memory.Ram.Length)
+            }
             [int] $sramBytes = $this.Rom.PrgRamSize + $this.Rom.PrgNvramSize
             if ($this.Rom.IsNes2) {
                 $this.Memory.Sram = [byte[]]::new($sramBytes)
@@ -3404,6 +3418,7 @@ class Nes {
         $s.BgPrefetched = $this.Ppu.BgPrefetched
         $s.MapperId = $this.Rom.Mapper
         $s.RomHash = [PsnesBench]::Checksum($this.Rom.PrgRom)
+        $s.RamInitPolicy = [int]$this.RamPolicy
         [Mapper] $m = $this.Rom.EnsureMapper()
         if ($m -is [Mapper1]) {
             [Mapper1] $m1 = [Mapper1]$m
@@ -3488,6 +3503,7 @@ class Nes {
         $this.Memory.Controller1Index = $s.Controller1Index
         $this.Memory.Controller2Index = $s.Controller2Index
         $this.Memory.ControllerStrobe = $s.ControllerStrobe
+        $this.RamPolicy = [RamInitPolicy]$s.RamInitPolicy
         if ($null -ne $s.Pixels -and $s.Pixels.Length -eq $this.Ppu.Pixels.Length) {
             [Array]::Copy($s.Pixels, $this.Ppu.Pixels, $this.Ppu.Pixels.Length)
         }
