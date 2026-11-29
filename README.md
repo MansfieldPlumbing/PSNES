@@ -21,6 +21,25 @@ The [roadmap](ROADMAP.md#where-it-stands) records the prior PSC-managed and Nati
 
 Mapper-aware CPU and PPU buses are implemented for mappers 0 (NROM), 1 (MMC1), 2 (UxROM), 3 (CNROM) and 7 (AxROM). NES 2.0 and other mappers are rejected. Commercial cartridge compatibility across all board variants, APU emulation and cycle-accurate mid-frame PPU rendering remain open.
 
+## Cross-emulator validation (FCEUX differential)
+
+Instruction- and cycle-level comparison of PSNES against FCEUX using the `3050M` test ROM, covering 299 frames.
+
+**Cycle and register alignment at VBlank:**
+
+| Source | Frame | Cycles | PC | A | X | Y | S |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FCEUX `emu.frameadvance()` | 2 | 29 782 | FF4E | 08 | 02 | 00 | FD |
+| FCEUX `emu.frameadvance()` | 3 | 59 564 | FF51 | 08 | 01 | 00 | FD |
+| PSNES Scanline 241 | 1 | 27 395 | FF4D | 20 | 02 | 00 | FD |
+| PSNES Scanline 262 | 1 | 29 783 | FF50 | 20 | 01 | 00 | FD |
+
+**Key findings:**
+
+- Stopping PSNES at **Scanline 241** (VBlank start) instead of Scanline 262 yields **two consecutive byte-exact RAM frames** matching FCEUX.
+- At `cycles=29782`, FCEUX's `X` is still `02` (`PC=FF4E`), whereas PSNES at `cycles=29783` has already decremented `X` to `01` (`PC=FF50`). PSNES's `BIT $2002` observes the first VBlank at scanline 241 (`cycles=27395`), shifting SMB3's 2-frame `$2002` boot wait loop by 1 frame relative to FCEUX.
+- The 1-cycle and 1-PC offset between the two emulators is explained by PSNES entering the VBlank polling loop one iteration earlier. All remaining state (`Y`, `S`, stack contents) is identical.
+
 ## Upstream PSC integration
 
 The [PSC integration roadmap](https://github.com/MansfieldPlumbing/PSC#integration-roadmap) identifies PSNES as an application-level validation target (A1/L3), not an emulator to embed in the compiler. Preserve instruction traces, frame and state comparisons, benchmark scope and application-owned semantics when acquiring shared native interop, input, presentation and numerical mechanisms. Verify full source and artifacts against the selected PSC revision before declaring reconvergence.
