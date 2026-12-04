@@ -1,4 +1,35 @@
-﻿#requires -Version 7.0
+<# PSNES | INDEX 12-30
+PSNES | Nintendo Entertainment System emulator in PowerShell
+
+SOURCE DEVELOPMENT
+  -Rom <path>            Run an iNES cartridge in a window.
+  -Conformance           Run the built-in deterministic checks.
+  Use PSC structural discovery, UnCollate and Collate for source acquisition.
+  ♠ Areas identify donor responsibilities; ♦ Data/types; ♣ Functions.
+  Source coordinates are absolute. Methods and fields remain in their types.
+#>
+
+<# PSC GENERATED INDEX
+SOURCE INDEX | A-Z | absolute line numbers | canonical declaration names
+♠ DONOR AREAS (descriptive; not registered PSC faculties)
+001118 ♠ AddressSpace                       000546 ♠ Cartridge                          003244 ♠ Machine
+000667 ♠ PictureProcessing                  003821 ♠ Presentation                       001324 ♠ Processor
+003589 ♠ Replay                             003159 ♠ Snapshot
+DECLARATIONS | A-Z
+001221 ♦ AddrMode                           004208 ♣ Assert-Equal                       004235 ♣ Case
+001324 ♦ Cpu6502                            001236 ♦ Instruction                        004173 ♣ Invoke-PSNES
+003159 ♦ MachineSnapshot                    000057 ♦ Mapper                             000083 ♦ Mapper0
+000113 ♦ Mapper1                            000240 ♦ Mapper2                            000280 ♦ Mapper3
+000314 ♦ Mapper4                            000469 ♦ Mapper66                           000503 ♦ Mapper7
+001118 ♦ Memory                             000044 ♦ Mirroring                          003244 ♦ Nes
+003741 ♦ NesBlit                            003218 ♦ NesObservation                     003821 ♦ NesWindow
+004211 ♣ New-Rig                            001315 ♦ OpInfo                             000667 ♦ Ppu
+003679 ♦ PsnesBench                         000052 ♦ RamInitPolicy                      003589 ♦ ReplayMovie
+000546 ♦ Rom                                004229 ♣ Run-One                            004202 ♣ Test-PSNESConformance
+003709 ♦ Win32
+#>
+
+#requires -Version 7.0
 
 [CmdletBinding()]
 param(
