@@ -1,32 +1,19 @@
-<# PSNES | INDEX 12-30
-PSNES | Nintendo Entertainment System emulator in PowerShell
+﻿<# PSC SOURCE PRESENTATION | INDEX 5-16
+TITLE | PSNES | Nintendo Entertainment System emulator
+♣ Functions   ♦ Types   |   Inspect and extract with PSC
 
-SOURCE DEVELOPMENT
-  -Rom <path>            Run an iNES cartridge in a window.
-  -Conformance           Run the built-in deterministic checks.
-  Use PSC structural discovery, UnCollate and Collate for source acquisition.
-  ♠ Areas identify donor responsibilities; ♦ Data/types; ♣ Functions.
-  Source coordinates are absolute. Methods and fields remain in their types.
-#>
-
-<# PSC GENERATED INDEX
 SOURCE INDEX | A-Z | absolute line numbers | canonical declaration names
-♠ DONOR AREAS (descriptive; not registered PSC faculties)
-001118 ♠ AddressSpace                       000546 ♠ Cartridge                          003244 ♠ Machine
-000667 ♠ PictureProcessing                  003821 ♠ Presentation                       001324 ♠ Processor
-003589 ♠ Replay                             003159 ♠ Snapshot
-DECLARATIONS | A-Z
-001221 ♦ AddrMode                           004208 ♣ Assert-Equal                       004235 ♣ Case
-001324 ♦ Cpu6502                            001236 ♦ Instruction                        004173 ♣ Invoke-PSNES
-003159 ♦ MachineSnapshot                    000057 ♦ Mapper                             000083 ♦ Mapper0
-000113 ♦ Mapper1                            000240 ♦ Mapper2                            000280 ♦ Mapper3
-000314 ♦ Mapper4                            000469 ♦ Mapper66                           000503 ♦ Mapper7
-001118 ♦ Memory                             000044 ♦ Mirroring                          003244 ♦ Nes
-003741 ♦ NesBlit                            003218 ♦ NesObservation                     003821 ♦ NesWindow
-004211 ♣ New-Rig                            001315 ♦ OpInfo                             000667 ♦ Ppu
-003679 ♦ PsnesBench                         000052 ♦ RamInitPolicy                      003589 ♦ ReplayMovie
-000546 ♦ Rom                                004229 ♣ Run-One                            004202 ♣ Test-PSNESConformance
-003709 ♦ Win32
+001208 ♦ AddrMode                           004195 ♣ Assert-Equal                       004222 ♣ Case
+001311 ♦ Cpu6502                            001223 ♦ Instruction                        004160 ♣ Invoke-PSNES
+003146 ♦ MachineSnapshot                    000044 ♦ Mapper                             000070 ♦ Mapper0
+000100 ♦ Mapper1                            000227 ♦ Mapper2                            000267 ♦ Mapper3
+000301 ♦ Mapper4                            000456 ♦ Mapper66                           000490 ♦ Mapper7
+001105 ♦ Memory                             000031 ♦ Mirroring                          003231 ♦ Nes
+003728 ♦ NesBlit                            003205 ♦ NesObservation                     003808 ♦ NesWindow
+004198 ♣ New-Rig                            001302 ♦ OpInfo                             000654 ♦ Ppu
+003666 ♦ PsnesBench                         000039 ♦ RamInitPolicy                      003576 ♦ ReplayMovie
+000533 ♦ Rom                                004216 ♣ Run-One                            004189 ♣ Test-PSNESConformance
+003696 ♦ Win32
 #>
 
 #requires -Version 7.0
