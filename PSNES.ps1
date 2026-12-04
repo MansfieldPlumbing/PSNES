@@ -1,19 +1,21 @@
-﻿<# PSC SOURCE PRESENTATION | INDEX 5-16
-TITLE | PSNES | Nintendo Entertainment System emulator
+﻿<# PSC SOURCE PRESENTATION | INDEX 7-18
+PSNES | Nintendo Entertainment System emulator | github.com/MansfieldPlumbing/PSNES
+A single-file PowerShell NES emulator modeling the 6502 CPU, PPU, memory bus and cartridge mappers with native Windows presentation.
+Contact: scott@mansfieldplumbing.dev
 ♣ Functions   ♦ Types   |   Inspect and extract with PSC
 
 SOURCE INDEX | A-Z | absolute line numbers | canonical declaration names
-001208 ♦ AddrMode                           004195 ♣ Assert-Equal                       004222 ♣ Case
-001311 ♦ Cpu6502                            001223 ♦ Instruction                        004160 ♣ Invoke-PSNES
-003146 ♦ MachineSnapshot                    000044 ♦ Mapper                             000070 ♦ Mapper0
-000100 ♦ Mapper1                            000227 ♦ Mapper2                            000267 ♦ Mapper3
-000301 ♦ Mapper4                            000456 ♦ Mapper66                           000490 ♦ Mapper7
-001105 ♦ Memory                             000031 ♦ Mirroring                          003231 ♦ Nes
-003728 ♦ NesBlit                            003205 ♦ NesObservation                     003808 ♦ NesWindow
-004198 ♣ New-Rig                            001302 ♦ OpInfo                             000654 ♦ Ppu
-003666 ♦ PsnesBench                         000039 ♦ RamInitPolicy                      003576 ♦ ReplayMovie
-000533 ♦ Rom                                004216 ♣ Run-One                            004189 ♣ Test-PSNESConformance
-003696 ♦ Win32
+001210 ♦ AddrMode                           004197 ♣ Assert-Equal                       004224 ♣ Case
+001313 ♦ Cpu6502                            001225 ♦ Instruction                        004162 ♣ Invoke-PSNES
+003148 ♦ MachineSnapshot                    000046 ♦ Mapper                             000072 ♦ Mapper0
+000102 ♦ Mapper1                            000229 ♦ Mapper2                            000269 ♦ Mapper3
+000303 ♦ Mapper4                            000458 ♦ Mapper66                           000492 ♦ Mapper7
+001107 ♦ Memory                             000033 ♦ Mirroring                          003233 ♦ Nes
+003730 ♦ NesBlit                            003207 ♦ NesObservation                     003810 ♦ NesWindow
+004200 ♣ New-Rig                            001304 ♦ OpInfo                             000656 ♦ Ppu
+003668 ♦ PsnesBench                         000041 ♦ RamInitPolicy                      003578 ♦ ReplayMovie
+000535 ♦ Rom                                004218 ♣ Run-One                            004191 ♣ Test-PSNESConformance
+003698 ♦ Win32
 #>
 
 #requires -Version 7.0
