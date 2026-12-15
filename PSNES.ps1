@@ -5,17 +5,17 @@ Contact: scott@mansfieldplumbing.dev
 ♣ Functions   ♦ Types   |   Inspect and extract with PSC
 
 SOURCE INDEX | A-Z | absolute line numbers | canonical declaration names
-001210 ♦ AddrMode                           004197 ♣ Assert-Equal                       004224 ♣ Case
-001313 ♦ Cpu6502                            001225 ♦ Instruction                        004162 ♣ Invoke-PSNES
+001210 ♦ AddrMode                           004200 ♣ Assert-Equal                       004227 ♣ Case
+001313 ♦ Cpu6502                            001225 ♦ Instruction                        004165 ♣ Invoke-PSNES
 003148 ♦ MachineSnapshot                    000046 ♦ Mapper                             000072 ♦ Mapper0
 000102 ♦ Mapper1                            000229 ♦ Mapper2                            000269 ♦ Mapper3
 000303 ♦ Mapper4                            000458 ♦ Mapper66                           000492 ♦ Mapper7
 001107 ♦ Memory                             000033 ♦ Mirroring                          003233 ♦ Nes
-003730 ♦ NesBlit                            003207 ♦ NesObservation                     003810 ♦ NesWindow
-004200 ♣ New-Rig                            001304 ♦ OpInfo                             000656 ♦ Ppu
-003668 ♦ PsnesBench                         000041 ♦ RamInitPolicy                      003578 ♦ ReplayMovie
-000535 ♦ Rom                                004218 ♣ Run-One                            004191 ♣ Test-PSNESConformance
-003698 ♦ Win32
+003733 ♦ NesBlit                            003207 ♦ NesObservation                     003813 ♦ NesWindow
+004203 ♣ New-Rig                            001304 ♦ OpInfo                             000656 ♦ Ppu
+003671 ♦ PsnesBench                         000041 ♦ RamInitPolicy                      003581 ♦ ReplayMovie
+000535 ♦ Rom                                004221 ♣ Run-One                            004194 ♣ Test-PSNESConformance
+003701 ♦ Win32
 #>
 
 #requires -Version 7.0
@@ -3332,6 +3332,9 @@ class Nes {
         $child.Rom.IsNes2 = $this.Rom.IsNes2
         $child.Rom.PrgRamSize = $this.Rom.PrgRamSize
         $child.Rom.PrgNvramSize = $this.Rom.PrgNvramSize
+        $child.Rom.ChrRamSize = $this.Rom.ChrRamSize
+        $child.Rom.ChrNvramSize = $this.Rom.ChrNvramSize
+        $child.Rom.HasBatteryBackedRam = $this.Rom.HasBatteryBackedRam
         $child.Rom.IsValid = $this.Rom.IsValid
         $child.Rom.MapperImpl = $null
         $child.PowerOn()
@@ -4467,11 +4470,15 @@ Case 'independent Nes.Branch and NesObservation capture' {
     $n.Rom.PrgRom = [byte[]]::new(32768); $n.Rom.ChrRom = [byte[]]::new(8192); $n.Rom.ChrRam = $true; $n.Rom.IsValid = $true
     $n.Rom.PrgRom[0] = 0xE6; $n.Rom.PrgRom[1] = 0x00; $n.Rom.PrgRom[2] = 0x4C; $n.Rom.PrgRom[3] = 0x00; $n.Rom.PrgRom[4] = 0x80
     $n.Rom.PrgRom[0x7FFC] = 0x00; $n.Rom.PrgRom[0x7FFD] = 0x80
+    $n.Rom.HasBatteryBackedRam = $true; $n.Rom.ChrRamSize = 4096; $n.Rom.ChrNvramSize = 4096
     $n.PowerOn()
     $n.RunFrame()
     $snap = $n.CaptureSnapshot()
     $branch = $n.Branch($snap)
     $n.RunFrame()
+    Assert-Equal $true $branch.Rom.HasBatteryBackedRam 'branch battery flag'
+    Assert-Equal 4096 $branch.Rom.ChrRamSize 'branch CHR RAM size'
+    Assert-Equal 4096 $branch.Rom.ChrNvramSize 'branch CHR NVRAM size'
     $branch.RunFrame()
     Assert-Equal ([PsnesBench]::Checksum($n.Memory.Ram)) ([PsnesBench]::Checksum($branch.Memory.Ram)) 'branched Nes RAM parity'
     Assert-Equal ([PsnesBench]::Checksum($n.Ppu.Pixels)) ([PsnesBench]::Checksum($branch.Ppu.Pixels)) 'branched Nes FB parity'
