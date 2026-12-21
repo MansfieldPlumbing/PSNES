@@ -11,7 +11,7 @@ pwsh -NoProfile -File ./PSNES.ps1 -Conformance
 pwsh -NoProfile -File ./PSNES.ps1 -Rom ./game.nes -PscPath ../PSC/PSC.ps1 -AudioMode HybridNesFm
 ```
 
-The Windows launcher uses the existing Win32 window, compiled PSNES rendering operations and the QuickPS WASAPI render binding. Scaling remains Fit, Stretch or Blur. `-AssemblyPath` uses an already compiled `Pwsh.Surface.dll`; `-NoAudio` disables audio output; `-FrameLimit` bounds a diagnostic run. Set `PSNES_ROMS` and `PSNES_SAVES` to explicit local directories as needed.
+The Windows launcher uses the existing Win32 window, compiled PSNES rendering operations and the QuickPS WASAPI render binding. Pass `-PowerPadAssemblyPath <PowerPad.dll> -GraphicsBindingsPath <Subsystem/modules/GraphicsBindings.psm1>` to present through PowerPad Direct2D using the shared Upload binding. Blur uses the retained GDI presentation. Scaling remains Fit, Stretch or Blur. `-AssemblyPath` uses an already compiled `Pwsh.Surface.dll`; `-NoAudio` disables audio output; `-FrameLimit` bounds a diagnostic run. Set `PSNES_ROMS` and `PSNES_SAVES` to explicit local directories as needed.
 
 For Android use the Subsystem `Surface` build, passing the same source as `-SurfacePath` and the chosen PSC revision as `-PscPath`. Subsystem acquires the portable declarations directly. Its **Open in tab** action hands the retained application to the Canvas host, which binds the optional `ReadAudioPcm16` operation to AAudio. The initial Settings-first presenter remains usable without the PowerShell runspace. User ROMs and saves belong in the app-private `scripts/Roms` and `scripts/Saves` directories.
 

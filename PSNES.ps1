@@ -8,6 +8,8 @@ param(
     [switch] $Conformance,
     [string] $AssemblyPath,
     [string] $PscPath,
+    [string] $PowerPadAssemblyPath,
+    [string] $GraphicsBindingsPath,
     [ValidateRange(0,2147483647)] [int] $FrameLimit = 0,
     [ValidateRange(0,2147483647)] [int] $BenchmarkFrames = 0,
     [ValidateSet('StandardNes', 'Ym2612Shim', 'HybridNesFm')] [string] $AudioMode = 'StandardNes',
@@ -11956,11 +11958,31 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $last = 0.0
     $pixels = [int[]]::new(65536)
+    $graphics = $null
+    $graphicsWidth = 0
+    $graphicsHeight = 0
+    $graphicsBackend = 'GDI'
     $wasapi = $null
     $pcm = [int16[]]::new(8192)
     $audioSubmitted = 0L
     $audioConsumed = 0L
     try {
+        if ($PowerPadAssemblyPath -or $GraphicsBindingsPath) {
+            if (!$PowerPadAssemblyPath -or !$GraphicsBindingsPath) { throw 'Supply both the compiled PowerPad assembly and Subsystem GraphicsBindings module.' }
+            try {
+                $graphicsAssembly = [Reflection.Assembly]::LoadFrom([IO.Path]::GetFullPath($PowerPadAssemblyPath))
+                $graphicsType = $graphicsAssembly.GetType('PowerPadGraphics',$true)
+                Import-Module $GraphicsBindingsPath -ErrorAction Stop
+                $graphicsWidth=[Math]::Max(1,$window.ClientWide)
+                $graphicsHeight=[Math]::Max(1,$window.ClientTall)
+                $graphics=[Activator]::CreateInstance($graphicsType,@($window.Handle,$graphicsWidth,$graphicsHeight,[single]96))
+                $bindings=Get-GraphicsBindings -PowerPad $graphics
+                $graphicsBackend='PowerPad Direct2D'
+            } catch {
+                if ($graphics) { $graphics.Dispose(); $graphics=$null }
+                Write-Warning "PowerPad graphics unavailable: $($_.Exception.Message)"
+            }
+        }
         if (!$NoAudio) {
             try {
                 $wasapi = New-PsnesWasapi
@@ -11993,7 +12015,34 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
             $last = $now
             $app.SurfaceHost.Input.KeyMask = $window.ReadControls()
             [void]$app.Frame($pixels, 256, 256, $elapsed)
-            $window.Present($app.SurfaceHost.Core.Ppu.Pixels)
+            if ($graphics -and $window.Scaling -ne 'Blur') {
+                try {
+                    if ($graphicsWidth -ne $window.ClientWide -or $graphicsHeight -ne $window.ClientTall) {
+                        $graphicsWidth=[Math]::Max(1,$window.ClientWide)
+                        $graphicsHeight=[Math]::Max(1,$window.ClientTall)
+                        $graphics.Resize($graphicsWidth,$graphicsHeight,96.0)
+                    }
+                    if ($graphics.TargetLost) { $graphics.RecreateTarget($window.Handle,$graphicsWidth,$graphicsHeight,96.0) }
+                    $graphics.Begin('#000000')
+                    try {
+                        $graphics.Floats([single[]]@($window.ScaleX,0,0,$window.ScaleY,$window.OriginX,$window.OriginY))
+                        $graphicsType::SetTransform($graphicsType::Slot($graphics.target,30),$graphics.target,$graphics.scratch)
+                        & $bindings.Upload ($app.SurfaceHost.GetCurrentPixels()) 256 240
+                    } finally { $graphics.End() }
+                    $graphicsBackend='PowerPad Direct2D'
+                    $window.Frames++
+                    if (!$graphics.TargetLost) { $window.Drawn++ }
+                } catch {
+                    $graphics.Dispose(); $graphics=$null; $graphicsBackend='GDI'
+                    Write-Warning "PowerPad graphics failed: $($_.Exception.Message)"
+                }
+            }
+            if (!$graphics -or $window.Scaling -eq 'Blur') {
+                $graphicsBackend='GDI'
+                # Full 256x240 upload avoids synchronous GDI pixel readback on every tick.
+                $window.FullDraw=$true
+                $window.Present($app.SurfaceHost.Core.Ppu.Pixels)
+            }
             if ($wasapi) {
                 $available = [Math]::Min(4096,[int]$capacity-[int]$wasapi.GetCurrentPadding($client))
                 if ($available -gt 0) {
@@ -12014,11 +12063,14 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
                 finally { $wasapi.Dispose() }
             }
             [void]$app.FlushSaveRam()
-        } finally { $window.Close() }
+        } finally {
+            try { if ($graphics) { $graphics.Dispose() } } finally { $window.Close() }
+        }
     }
     [pscustomobject]@{
         Rom = $Path
         Scaling = $window.Scaling
+        GraphicsBackend = $graphicsBackend
         Frames = $window.Frames
         EmulatedFrames = $app.TotalEmulatedFrames
         AudioMode = $app.Apu.Mode
