@@ -11956,8 +11956,6 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
         $window.BuildGlow=$blit.GetMethod('Glow').CreateDelegate([Action[int[],int[],int,int]])
     }
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    $last = 0.0
-    $pixels = [int[]]::new(65536)
     $graphics = $null
     $graphicsWidth = 0
     $graphicsHeight = 0
@@ -11966,6 +11964,10 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
     $pcm = [int16[]]::new(8192)
     $audioSubmitted = 0L
     $audioConsumed = 0L
+    $measuredTicks = 0
+    $emulationMs = 0.0
+    $presentationMs = 0.0
+    $audioMs = 0.0
     try {
         if ($PowerPadAssemblyPath -or $GraphicsBindingsPath) {
             if (!$PowerPadAssemblyPath -or !$GraphicsBindingsPath) { throw 'Supply both the compiled PowerPad assembly and Subsystem GraphicsBindings module.' }
@@ -12008,13 +12010,18 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
             }
         }
         if (!$wasapi) { $app.SetHeadlessAudio($true) }
+        $clock.Restart()
         while ($window.Alive() -and (!$FrameLimit -or $app.TotalEmulatedFrames -lt $FrameLimit)) {
-            $now = $clock.Elapsed.TotalSeconds
-            $elapsed = $now - $last
-            if ($elapsed -lt (1.0 / 60.0988)) { Start-Sleep -Milliseconds 1; continue }
-            $last = $now
             $app.SurfaceHost.Input.KeyMask = $window.ReadControls()
-            [void]$app.Frame($pixels, 256, 256, $elapsed)
+            $started=[Diagnostics.Stopwatch]::GetTimestamp()
+            # The native Windows window presents the NES viewport without the Android HUD.
+            # Advance the acquired SurfaceHost directly and reuse its opaque 256x240 frame.
+            $before=$app.SurfaceHost.EmulatedFrames
+            [void]$app.SurfaceHost.StepPaced($started)
+            $app.TotalEmulatedFrames=$app.SurfaceHost.EmulatedFrames
+            if ($app.TotalEmulatedFrames -eq $before) { Start-Sleep -Milliseconds 1; continue }
+            $emulationMs += [Diagnostics.Stopwatch]::GetElapsedTime($started).TotalMilliseconds
+            $started=[Diagnostics.Stopwatch]::GetTimestamp()
             if ($graphics -and $window.Scaling -ne 'Blur') {
                 try {
                     if ($graphicsWidth -ne $window.ClientWide -or $graphicsHeight -ne $window.ClientTall) {
@@ -12043,6 +12050,8 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
                 $window.FullDraw=$true
                 $window.Present($app.SurfaceHost.Core.Ppu.Pixels)
             }
+            $presentationMs += [Diagnostics.Stopwatch]::GetElapsedTime($started).TotalMilliseconds
+            $started=[Diagnostics.Stopwatch]::GetTimestamp()
             if ($wasapi) {
                 $available = [Math]::Min(4096,[int]$capacity-[int]$wasapi.GetCurrentPadding($client))
                 if ($available -gt 0) {
@@ -12055,8 +12064,11 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
                     }
                 }
             }
+            $audioMs += [Diagnostics.Stopwatch]::GetElapsedTime($started).TotalMilliseconds
+            $measuredTicks++
         }
     } finally {
+        $clock.Stop()
         try {
             if ($wasapi) {
                 try { $audioConsumed = $audioSubmitted - $wasapi.GetCurrentPadding($client) }
@@ -12076,8 +12088,12 @@ param([string] `$Compiler,[string] `$Source,[string] `$Image)
         AudioMode = $app.Apu.Mode
         AudioFramesSubmitted = $audioSubmitted
         AudioFramesConsumed = $audioConsumed
+        MeanEmulationMs = [Math]::Round($emulationMs/[Math]::Max(1,$measuredTicks),2)
+        MeanPresentationMs = [Math]::Round($presentationMs/[Math]::Max(1,$measuredTicks),2)
+        MeanAudioMs = [Math]::Round($audioMs/[Math]::Max(1,$measuredTicks),2)
         Seconds = [Math]::Round($clock.Elapsed.TotalSeconds, 1)
         FramesPerSecond = [Math]::Round($window.Frames / [Math]::Max(0.001, $clock.Elapsed.TotalSeconds), 2)
+        EmulatedFramesPerSecond = [Math]::Round($app.TotalEmulatedFrames / [Math]::Max(0.001, $clock.Elapsed.TotalSeconds), 2)
         Drawn = $window.Drawn
         Skipped = $window.Skipped
         Healed = $window.Healed
