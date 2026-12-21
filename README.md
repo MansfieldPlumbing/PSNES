@@ -4,22 +4,24 @@ A typed PowerShell implementation of a NES emulator in one source file, [PSNES.p
 
 ## Run and verify
 
-With PowerShell 7 installed, run the built-in conformance suite or open an iNES mapper-0 ROM you are authorized to use:
+Use PowerShell 7.7 and PSC. `PSNES.ps1` contains one portable `Surface` declaration closure plus the Windows host. The three APU modes are StandardNes (2A03), Ym2612Shim and HybridNesFm. They produce interleaved 44.1 kHz stereo PCM16. The original MarIO trainer, typed checkpoints and PSD1 persistence functions are included in the same file.
 
 ```powershell
 pwsh -NoProfile -File ./PSNES.ps1 -Conformance
-pwsh -NoProfile -File ./PSNES.ps1 -Rom ./game.nes -Scaling Fit
+pwsh -NoProfile -File ./PSNES.ps1 -Rom ./game.nes -PscPath ../PSC/PSC.ps1 -AudioMode HybridNesFm
 ```
 
-The window uses Win32; the headless core and conformance path are separate. The scaling options are Fit, Stretch and Blur.
+The Windows launcher uses the existing Win32 window, compiled PSNES rendering operations and the QuickPS WASAPI render binding. Scaling remains Fit, Stretch or Blur. `-AssemblyPath` uses an already compiled `Pwsh.Surface.dll`; `-NoAudio` disables audio output; `-FrameLimit` bounds a diagnostic run. Set `PSNES_ROMS` and `PSNES_SAVES` to explicit local directories as needed.
+
+For Android use the Subsystem `Surface` build, passing the same source as `-SurfacePath` and the chosen PSC revision as `-PscPath`. Subsystem acquires the portable declarations directly. Its **Open in tab** action hands the retained application to the Canvas host, which binds the optional `ReadAudioPcm16` operation to AAudio. The initial Settings-first presenter remains usable without the PowerShell runspace. User ROMs and saves belong in the app-private `scripts/Roms` and `scripts/Saves` directories.
 
 ## Retained compiler evidence
 
 The [roadmap](ROADMAP.md#where-it-stands) records the prior PSC-managed and NativeAOT benchmark results: 3,600 frames in 3,452 ms for lowered JIT execution and 3,693 ms for the 1.17 MB native headless executable. It records agreement of RAM checksums for the measured runs and agreement of the interpreted and lowered nestest traces over 9,087 instructions. These are historical results, not newly reproduced benchmarks or full emulator conformance.
 
-`PsnesBench.Main(string[])` takes a ROM path and frame count and reports elapsed time and a RAM checksum. It is a distinct entry point, not a switch on the interactive application.
+`-Rom <path> -BenchmarkFrames <count>` invokes the retained `PsnesBench.Main` entry and reports elapsed time and RAM and framebuffer checksums.
 
-Mapper-aware CPU and PPU buses are implemented for mappers 0 (NROM), 1 (MMC1), 2 (UxROM), 3 (CNROM) and 7 (AxROM). NES 2.0 and other mappers are rejected. Commercial cartridge compatibility across all board variants, APU emulation and cycle-accurate mid-frame PPU rendering remain open.
+Mapper-aware CPU and PPU buses support mappers 0, 1, 2, 3, 4, 7 and 66. The acquired APU includes the NES 2A03, YM2612 shim and hybrid modes. Commercial cartridge compatibility across all board variants and cycle-accurate mid-frame PPU rendering remain open.
 
 ## Cross-emulator validation (FCEUX differential)
 
